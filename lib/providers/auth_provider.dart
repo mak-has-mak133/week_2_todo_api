@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProvider extends ChangeNotifier {
+  AuthProvider() {
+    checkIfPasswordExists();
+  }
+
   bool _isLoggedIn = false;
   bool _hasPassword = false;
   bool _isLoading = true;
 
   bool get isLoggedIn => _isLoggedIn;
+
   bool get hasPassword => _hasPassword;
+
   bool get isLoading => _isLoading;
 
   Future<void> checkIfPasswordExists() async {

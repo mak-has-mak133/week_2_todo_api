@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:normal_task/providers.dart';
 import 'package:normal_task/providers/auth_provider.dart';
-import 'package:normal_task/providers/task_provider.dart';
 import 'package:normal_task/screens/home_screen.dart';
 import 'package:normal_task/screens/logoin_screen.dart';
 import 'package:normal_task/screens/register_screen.dart';
@@ -9,15 +9,8 @@ import 'package:provider/provider.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider()..checkIfPasswordExists(),
-        ),
-        ChangeNotifierProvider(create: (_) => TaskProvider()),
-      ],
-      child: const MyApp(),
-    ),
+    MultiProvider(providers: providers, child: const MyApp()),
+
     // ChangeNotifierProvider(
     //   create: (_)=> AuthProvider(),
     //     child: ChangeNotifierProvider(
