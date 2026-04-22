@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/task_provider.dart';
+import '../providers/theme_provider.dart';
+import '../widget/add_task_bar.dart';
+import '../widget/task_tile.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,20 +15,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _taskController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
-    // Load tasks when screen opens
     Future.microtask(() => context.read<TaskProvider>().loadTasks());
-  }
-
-  void _addTask() async {
-    final title = _taskController.text.trim();
-    if (title.isEmpty) return;
-    await context.read<TaskProvider>().addTask(title);
-    _taskController.clear();
   }
 
   @override
@@ -35,28 +27,34 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('My Tasks'),
         actions: [
-          // ✅ NEW: fetch from API button
-          Consumer<TaskProvider>(
-            builder: (context, taskProvider, child) {
-              return taskProvider.isFetching
-                  ? const Padding(
-                      padding: EdgeInsets.all(14.0),
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      ),
-                    )
-                  : IconButton(
-                      icon: const Icon(Icons.cloud_download),
-                      tooltip: 'Fetch from API',
-                      onPressed: () => taskProvider.fetchFromApi(),
-                    );
-            },
+          // Theme toggle
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) => IconButton(
+              icon: Icon(
+                themeProvider.isDark ? Icons.light_mode : Icons.dark_mode,
+              ),
+              onPressed: themeProvider.toggleTheme,
+            ),
           ),
+          // Fetch from API
+          Consumer<TaskProvider>(
+            builder: (context, taskProvider, _) => taskProvider.isFetching
+                ? const Padding(
+                    padding: EdgeInsets.all(14.0),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : IconButton(
+                    icon: const Icon(Icons.cloud_download),
+                    tooltip: 'Fetch from API',
+                    onPressed: () =>
+                        context.read<TaskProvider>().fetchFromApi(),
+                  ),
+          ),
+          // Logout
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => context.read<AuthProvider>().logout(),
@@ -65,34 +63,14 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _taskController,
-                    decoration: const InputDecoration(
-                      labelText: 'New task',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 3),
-                IconButton.outlined(
-                  onPressed: () => null,
-                  icon: Icon(Icons.date_range_outlined),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(onPressed: _addTask, child: const Text('Add')),
-              ],
-            ),
+          AddTaskBar(
+            onAdd: (title) => context.read<TaskProvider>().addTask(title),
           ),
           Expanded(
             child: Consumer<TaskProvider>(
-              builder: (context, taskProvider, child) {
+              builder: (context, taskProvider, _) {
                 final tasks = taskProvider.tasks;
-                // final date = taskProvider.formattedDate;
+
                 if (tasks.isEmpty) {
                   return const Center(child: Text('No tasks yet. Add one!'));
                 }
@@ -101,27 +79,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   itemCount: tasks.length,
                   itemBuilder: (context, index) {
                     final task = tasks[index];
-
-                    return ListTile(
-                      leading: Checkbox(
-                        value: task.isDone,
-                        onChanged: (_) {
-                          taskProvider.toggleTask(task.id!, task.isDone);
-                        },
-                      ),
-                      title: Text(
-                        '${task.title} ${DateFormat('yyy-MMM-dd').format(DateTime.now())}',
-                        style: TextStyle(
-                          decoration: task.isDone
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                          color: task.isDone ? Colors.grey : Colors.black,
-                        ),
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => taskProvider.deleteTask(task.id!),
-                      ),
+                    return TaskTile(
+                      task: task,
+                      onToggle: () =>
+                          taskProvider.toggleTask(task.id!, task.isDone),
+                      onDelete: () => taskProvider.deleteTask(task.id!),
                     );
                   },
                 );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
+import '../widget/loading_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -12,17 +14,20 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   String? _errorMessage;
+  bool _isLoading = false;
 
   void _login() async {
-    final password = _passwordController.text.trim();
-
-    final authProvider = context.read<AuthProvider>();
-    final success = await authProvider.login(password);
-
+    setState(() => _isLoading = true);
+    final success = await context.read<AuthProvider>().login(
+      _passwordController.text.trim(),
+    );
     if (!success) {
-      setState(() => _errorMessage = 'Wrong password. Try again.');
+      setState(() {
+        _errorMessage = 'Wrong password. Try again.';
+        _isLoading = false;
+      });
     }
-
+    // router redirect handles navigation on success
   }
 
   @override
@@ -42,22 +47,17 @@ class _LoginScreenState extends State<LoginScreen> {
             TextField(
               controller: _passwordController,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Password'),
             ),
             if (_errorMessage != null) ...[
               const SizedBox(height: 8),
               Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
             ],
             const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _login,
-                child: const Text('Login'),
-              ),
+            LoadingButton(
+              isLoading: _isLoading,
+              onPressed: _login,
+              label: 'Login',
             ),
           ],
         ),
