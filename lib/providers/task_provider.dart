@@ -18,7 +18,7 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ✅ NEW: fetch from API and save each task into SQLite, then reload
+  // fetch from API and save each task into SQLite, then reload
   Future<void> fetchFromApi() async {
     _isFetching = true;
     notifyListeners();
@@ -54,6 +54,11 @@ class TaskProvider extends ChangeNotifier {
 
   Future<void> deleteTask(int id) async {
     await DatabaseHelper.instance.deleteTask(id);
+    await loadTasks();
+  }
+  
+  Future<void> editTask(int id, String newTitle) async {
+    await DatabaseHelper.instance.updateTaskTitle(id, newTitle);
     await loadTasks();
   }
 }

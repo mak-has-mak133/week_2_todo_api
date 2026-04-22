@@ -6,12 +6,14 @@ class TaskTile extends StatelessWidget {
   final TaskModel task;
   final VoidCallback onToggle;
   final VoidCallback onDelete;
+  final VoidCallback onEdit; // ✅ new
 
   const TaskTile({
     super.key,
     required this.task,
     required this.onToggle,
     required this.onDelete,
+    required this.onEdit, // ✅ new
   });
 
   @override
@@ -29,9 +31,18 @@ class TaskTile extends StatelessWidget {
             color: task.isDone ? Theme.of(context).colorScheme.outline : null,
           ),
         ),
-        trailing: IconButton(
-          icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-          onPressed: onDelete,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.edit_outlined, color: Colors.blueAccent),
+              onPressed: onEdit, // ✅ new
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+              onPressed: onDelete,
+            ),
+          ],
         ),
       ),
     );

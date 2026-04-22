@@ -57,4 +57,14 @@ class DatabaseHelper {
     final db = await database;
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
+  
+  Future<int> updateTaskTitle(int id, String title) async {
+    final db = await database;
+    return await db.update(
+      'tasks',
+      {'title': title},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }

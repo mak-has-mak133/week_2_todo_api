@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../providers/task_provider.dart';
 import '../providers/theme_provider.dart';
-import '../widget/add_task_bar.dart';
 import '../widget/task_tile.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     Future.microtask(() => context.read<TaskProvider>().loadTasks());
+    //what is async gap
   }
 
   @override
@@ -27,7 +28,6 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('My Tasks'),
         actions: [
-          // Theme toggle
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) => IconButton(
               icon: Icon(
@@ -36,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: themeProvider.toggleTheme,
             ),
           ),
-          // Fetch from API
           Consumer<TaskProvider>(
             builder: (context, taskProvider, _) => taskProvider.isFetching
                 ? const Padding(
@@ -54,43 +53,42 @@ class _HomeScreenState extends State<HomeScreen> {
                         context.read<TaskProvider>().fetchFromApi(),
                   ),
           ),
-          // Logout
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => context.read<AuthProvider>().logout(),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          AddTaskBar(
-            onAdd: (title) => context.read<TaskProvider>().addTask(title),
-          ),
-          Expanded(
-            child: Consumer<TaskProvider>(
-              builder: (context, taskProvider, _) {
-                final tasks = taskProvider.tasks;
+      //FAB navigates to add screen instead of inline form
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/add'),
+        child: const Icon(Icons.add),
+      ),
+      body: Consumer<TaskProvider>(
+        builder: (context, taskProvider, _) {
+          final tasks = taskProvider.tasks;
 
-                if (tasks.isEmpty) {
-                  return const Center(child: Text('No tasks yet. Add one!'));
-                }
+          if (tasks.isEmpty) {
+            return const Center(child: Text('No tasks yet. Tap + to add one!'));
+          }
 
-                return ListView.builder(
-                  itemCount: tasks.length,
-                  itemBuilder: (context, index) {
-                    final task = tasks[index];
-                    return TaskTile(
-                      task: task,
-                      onToggle: () =>
-                          taskProvider.toggleTask(task.id!, task.isDone),
-                      onDelete: () => taskProvider.deleteTask(task.id!),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+          return ListView.builder(
+            itemCount: tasks.length,
+            itemBuilder: (context, index) {
+              final task = tasks[index];
+              return TaskTile(
+                task: task,
+                onToggle: () => taskProvider.toggleTask(task.id!, task.isDone),
+                onDelete: () => taskProvider.deleteTask(task.id!),
+                onEdit: () => context.push(
+                  // ✅ new
+                  '/edit',
+                  extra: {'id': task.id, 'title': task.title},
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
